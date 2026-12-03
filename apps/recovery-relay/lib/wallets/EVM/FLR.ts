@@ -20,9 +20,16 @@ export class Flare extends EVMBase implements ConnectedWallet {
   }
 
   public setRPCUrl(url: string): void {
+    // Called on every prepare query run: reuse the provider for an unchanged URL and destroy a replaced one,
+    // otherwise orphaned ethers providers keep polling `eth_chainId` forever.
+    if (this.provider && this.rpcURL === url) {
+      return;
+    }
+
+    this.provider?.destroy();
     this.rpcURL = url;
     this.relayLogger.info('setting FLR provider', { rpcURL: this.rpcURL, chainId: this.chainId });
-    this.provider = new JsonRpcProvider(this.rpcURL, this.evmChainId, { cacheTimeout: -1 });
+    this.provider = new JsonRpcProvider(this.rpcURL, this.evmChainId, { cacheTimeout: -1, staticNetwork: true });
   }
 
   public async getBalance() {

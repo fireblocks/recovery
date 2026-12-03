@@ -8,7 +8,7 @@
   "license": "GPL-3.0-or-later",
   "private": true,
   "engines": {
-    "node": ">=16.15.0",
+    "node": ">=24.22.1 <25 || >=26.12.1",
     "yarn": ">=1.22.0",
     "npm": "please-use-yarn"
   },
@@ -24,6 +24,8 @@
     "postinstall": "manypkg fix",
     "prepare": "./scripts/prepare.sh",
     "dev": "concurrently \"yarn workspace @fireblocks/recovery-relay dev\" \"yarn wait-on tcp:3000 && yarn workspace @fireblocks/recovery-utility dev\"",
+    "dev:util": "MODE_UTIL=1 yarn workspace @fireblocks/recovery-utility dev",
+    "dev:relay": "concurrently -k \"yarn workspace @fireblocks/recovery-relay dev\" \"yarn wait-on tcp:3000 file:apps/recovery-utility/app/background.js && cd apps/recovery-utility && yarn electron . --relay --user-data-dir=/tmp/recovery-relay-dev\"",
     "clean": "[ -f scripts/clean.local.sh ] && ./scripts/clean.local.sh || ./scripts/clean.sh",
     "build": "[ -f scripts/build.local.sh ] && ./scripts/build.local.sh || ./scripts/build.sh",
     "build:all": "./scripts/build-cross-platform.sh",
@@ -34,6 +36,8 @@
     "changeset": "changeset"
   },
   "resolutions": {
+    "nan": "2.29.0",
+    "sodium-native": "4.3.3",
     "@polkadot/api": "10.9.1",
     "@polkadot/keyring": "12.3.2",
     "@polkadot/rpc-augment": "10.9.1",
@@ -68,7 +72,7 @@
     "asar": "^3.2.0",
     "concurrently": "^8.2.0",
     "dotenv": "^16.3.1",
-    "electron-playwright-helpers": "^1.7.0",
+    "electron-playwright-helpers": "3.1.2",
     "husky": "^8.0.3",
     "is-ci": "^3.0.1",
     "lint-staged": "^13.2.3",

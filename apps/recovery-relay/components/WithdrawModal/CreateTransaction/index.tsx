@@ -165,6 +165,10 @@ export const CreateTransaction = ({ asset, inboundRelayParams, setSignTxResponse
   const prepareQuery = useOfflineQuery({
     queryKey: prepareQueryKey,
     enabled: !!derivation,
+    // ethers already retries rate-limited (429) requests with backoff. Don't multiply that with react-query's default of
+    // 3 retries, and don't re-run the whole prepare (many RPC calls) each time the window regains focus.
+    retry: 1,
+    refetchOnWindowFocus: false,
     queryFn: async () => {
       logger.debug(`Querying prepare transaction ${toAddress}`);
       const data = getAssetURLAndApiKey(derivation?.assetId ?? '', RPCs);

@@ -58,7 +58,8 @@ export class Ronin extends EVMBase implements LateInitConnectedWallet {
   public updateDataEndpoint(endpoint: string): void {
     try {
       this.rpcURL = endpoint;
-      this.subWallet = new EVM(this.inputDup, 2020);
+      // Reuse the sub wallet so its RPC provider is reused/destroyed by `EVM.setRPCUrl` instead of leaking.
+      this.subWallet = this.subWallet ?? new EVM(this.inputDup, 2020);
       this.subWallet.setRPCUrl(this.rpcURL!);
     } catch (e) {
       this.subWallet = undefined;

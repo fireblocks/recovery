@@ -93,7 +93,7 @@ export const defaultRPCs: Record<
     allowedEmptyValue: false,
   },
   ETH: {
-    url: 'https://eth-mainnet.public.blastapi.io',
+    url: 'https://rpc.nodeflare.app/eth/public',
     name: 'Ethereum',
     enabled: true,
     allowedEmptyValue: false,
