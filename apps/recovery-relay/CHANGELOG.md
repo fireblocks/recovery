@@ -1,5 +1,18 @@
 # recovery-relay
 
+## 1.8.10
+
+### Patch Changes
+
+- Fix Relay → Utility transaction signing broken in 1.8.9. Chromium in Electron 44 parses `fireblocks-recovery://accounts/vault/0` per the URL standard, putting `accounts` in the host, so the vault account ID was lost. The account ID is now extracted from the raw URL regardless of how host and path are split.
+- Fix the Relay sending hundreds or thousands of requests to the RPC (then 429s and an endless balance spinner) when preparing an EVM/ERC-20 transaction. EVM wallets now reuse their provider, destroy it when replaced, and use a static network, and the prepare query no longer retries 3 times or refetches on window focus. The default Ethereum mainnet RPC is now `https://rpc.nodeflare.app/eth/public`.
+
+## 1.8.9
+
+### Patch Changes
+
+- 6bba420: Security: raise the Node.js engines floor to Node security releases that distrust the compromised eMudhra intermediate CAs (advisory of 20 Oct 2026).
+
 ## 1.5.0
 
 ### Minor Changes

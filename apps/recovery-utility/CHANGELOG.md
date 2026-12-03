@@ -1,5 +1,17 @@
 # recovery-utility
 
+## 1.8.10
+
+### Patch Changes
+
+- Fix Relay → Utility transaction signing broken in 1.8.9. Chromium in Electron 44 parses `fireblocks-recovery://accounts/vault/0` per the URL standard, putting `accounts` in the host, so the vault account ID was lost. The account ID is now extracted from the raw URL regardless of how host and path are split.
+
+## 1.8.9
+
+### Patch Changes
+
+- 6bba420: Security: upgrade Electron 21 to 44.9.1 to pick up the Chromium trust store that distrusts the compromised eMudhra intermediate CAs (advisory of 20 Oct 2026).
+
 ## 1.6.0
 
 ### Minor Changes

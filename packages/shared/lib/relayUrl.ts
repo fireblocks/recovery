@@ -77,8 +77,13 @@ export const getRelayParams = <
 
   logger.debug('Relay URL:', relayUrl);
 
-  // Extract account ID from URL path
-  const pathMatch = url.pathname.match(/\/accounts\/vault\/([0-9]+)/);
+  // Extract account ID from the URL path.
+  // Relay URLs look like `fireblocks-recovery://accounts/vault/0#...`. Per the URL standard (enforced by newer Chromium),
+  // for a non-special scheme such as `fireblocks-recovery:` the segment after `//` is parsed as the host, so `accounts`
+  // ends up in `url.host` and `url.pathname` is only `/vault/0`. Older Chromium kept everything in `pathname`.
+  // Match against the raw URL (without query/hash) so both parsings work, as well as http(s) relay URLs.
+  const urlWithoutHashOrQuery = relayUrl.split('#')[0].split('?')[0];
+  const pathMatch = urlWithoutHashOrQuery.match(/(?:^|\/)accounts\/vault\/([0-9]+)(?:\/|$)/);
 
   const accountId = typeof pathMatch?.[1] !== 'undefined' ? parseInt(pathMatch[1], 10) : undefined;
 

@@ -17,7 +17,7 @@ jobs:
   #     - name: Setup Node.js environment
   #       uses: actions/setup-node@v3
   #       with:
-  #         node-version: lts/gallium
+  #         node-version: 24.22.1
   #         cache: yarn
 
   #     - name: Install Node.js dependencies
@@ -43,7 +43,7 @@ jobs:
       - name: Setup Node.js environment
         uses: actions/setup-node@v3
         with:
-          node-version: lts/gallium
+          node-version: 24.22.1
           cache: 'yarn'
 
       - name: Install Dependencies
@@ -86,7 +86,7 @@ jobs:
         if: ${{ !contains(matrix.runs-on, 'ARM64') }}
         uses: actions/setup-node@v3
         with:
-          node-version: lts/gallium
+          node-version: 24.22.1
           cache: yarn
 
       - name: Install Node.js dependencies

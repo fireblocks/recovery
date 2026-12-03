@@ -58,7 +58,8 @@ export class TokenX extends EVMBase implements LateInitConnectedWallet {
   public updateDataEndpoint(url: string): void {
     try {
       this.rpcURL = url;
-      this.subWallet = new EVM(this.inputDup, 18888);
+      // Reuse the sub wallet so its RPC provider is reused/destroyed by `EVM.setRPCUrl` instead of leaking.
+      this.subWallet = this.subWallet ?? new EVM(this.inputDup, 18888);
       this.subWallet.setRPCUrl(this.rpcURL!);
     } catch (e) {
       this.subWallet = undefined;

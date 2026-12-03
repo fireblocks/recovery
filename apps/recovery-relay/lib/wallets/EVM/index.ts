@@ -18,8 +18,19 @@ export class EVM extends EVMBase implements ConnectedWallet {
   }
 
   public setRPCUrl(url: string): void {
+    // This is called on every prepare query run. Reuse the provider for an unchanged URL, and destroy a replaced one:
+    // an ethers v6 provider that is not destroyed keeps retrying its network detection (`eth_chainId`) every second forever.
+    if (this.provider && this.rpcURL === url) {
+      return;
+    }
+
+    this.provider?.destroy();
     this.rpcURL = url;
-    this.provider = new JsonRpcProvider(this.rpcURL, this.chainId, { cacheTimeout: -1 });
+    // `staticNetwork` makes ethers trust the known chain ID instead of sending an extra `eth_chainId` before every call.
+    this.provider = new JsonRpcProvider(this.rpcURL, this.chainId, {
+      cacheTimeout: -1,
+      staticNetwork: this.chainId !== undefined,
+    });
   }
 
   public async getBalance() {

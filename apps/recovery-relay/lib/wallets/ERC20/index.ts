@@ -9,6 +9,7 @@ import { EVM } from '../EVM';
 export class ERC20 extends EVMBase implements ConnectedWallet {
   protected provider: JsonRpcProvider | undefined;
   protected backendWallet: EVM | undefined;
+  protected nativeAssetId: string | undefined;
   public rpcURL: string | undefined;
   public contract: Contract | undefined;
   public tokenAddress: string | undefined;
@@ -30,6 +31,13 @@ export class ERC20 extends EVMBase implements ConnectedWallet {
   }
 
   public setNativeAsset(nativeAsset: String) {
+    // Called on every prepare query run. Keep the existing backend wallet (and its RPC provider) for the same native asset
+    // instead of leaking a new provider each time.
+    if (this.backendWallet && this.nativeAssetId === nativeAsset) {
+      return;
+    }
+
+    this.nativeAssetId = nativeAsset as string;
     this.backendWallet = new WalletClasses[nativeAsset as keyof typeof WalletClasses]({ ...this.input, assetId: nativeAsset });
   }
 
