@@ -8,8 +8,8 @@ export class CoreDAO extends EVM implements ConnectedWallet {
     super(input, input.isTestnet ? 1115 : 1116);
   }
 
-  public override async prepare(): Promise<AccountData> {
-    const res = await super.prepare();
+  public override async prepare(to?: string): Promise<AccountData> {
+    const res = await super.prepare(to);
     if (!res.extraParams) {
       const extraParams = new Map();
       extraParams.set(this.KEY_EVM_FORCE_LEGACY_TX, true);

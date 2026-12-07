@@ -3,6 +3,7 @@ import { JsonRpcProvider, formatEther } from 'ethers';
 import { EVMWallet as EVMBase, Input } from '@fireblocks/wallet-derivation';
 import { AccountData } from '../types';
 import BigNumber from 'bignumber.js';
+import { estimateNativeTransferGas } from './estimateNativeTransferGas';
 
 export class Flare extends EVMBase implements ConnectedWallet {
   protected provider: JsonRpcProvider | undefined;
@@ -48,7 +49,7 @@ export class Flare extends EVMBase implements ConnectedWallet {
     }
   }
 
-  public async prepare(): Promise<AccountData> {
+  public async prepare(to?: string): Promise<AccountData> {
     const displayBalance = await this.getBalance();
 
     if (displayBalance === 0) {
@@ -67,7 +68,14 @@ export class Flare extends EVMBase implements ConnectedWallet {
       throw new Error('No gas price found');
     }
 
-    const gas = gasPrice * 21000n;
+    const gasLimit = await estimateNativeTransferGas(
+      this.provider!,
+      this.address,
+      to,
+      BigInt(this.weiBalance!),
+      this.relayLogger,
+    );
+    const gas = gasPrice * gasLimit;
     //@ts-ignore
     const balance = new BigNumber(this.weiBalance.toString());
 
@@ -75,10 +83,15 @@ export class Flare extends EVMBase implements ConnectedWallet {
 
     if (adjustedBalance.lt(new BigNumber(0))) {
       this.relayLogger.error('Insufficient balance');
+      return {
+        balance: displayBalance,
+        insufficientBalance: true,
+      };
     }
 
     const extraParams = new Map();
     extraParams.set(this.KEY_EVM_WEI_BALANCE, adjustedBalance.toString(16));
+    extraParams.set(this.KEY_EVM_GAS_LIMIT, gasLimit.toString());
 
     const preparedData = {
       balance: displayBalance,

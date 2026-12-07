@@ -1,5 +1,11 @@
 # recovery-relay
 
+## 1.8.11
+
+### Patch Changes
+
+- Fix native EVM transfers failing with out-of-gas when the destination address has code, e.g. an EIP-7702 delegated account or a contract. The gas limit was hardcoded to 21000, which only covers a plain transfer. The Relay now estimates the gas limit for the actual destination (plain 21000 is kept when the estimate is not above it, otherwise the estimate plus a 20% margin) and sends it to the Utility, which signs with it. The Relay also reports insufficient balance instead of failing when the balance cannot cover the larger fee.
+
 ## 1.8.10
 
 ### Patch Changes

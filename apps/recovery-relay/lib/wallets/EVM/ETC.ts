@@ -22,8 +22,8 @@ export class EthereumClassic extends BaseETC implements ConnectedWallet {
     return this.evmWallet.getBalance();
   }
 
-  public async prepare(): Promise<AccountData> {
-    return this.evmWallet.prepare();
+  public async prepare(to?: string): Promise<AccountData> {
+    return this.evmWallet.prepare(to);
   }
 
   public broadcastTx(txHex: string): Promise<string> {
