@@ -34,11 +34,11 @@ export class TokenX extends EVMBase implements LateInitConnectedWallet {
     return (await this.subWallet!.getBalance()) as number;
   }
 
-  public async prepare(): Promise<AccountData> {
+  public async prepare(to?: string): Promise<AccountData> {
     if (this.subWallet === undefined) {
       throw new Error('Wallet not initalized yet');
     }
-    return (await this.subWallet!.prepare()) as AccountData;
+    return (await this.subWallet!.prepare(to)) as AccountData;
   }
 
   // public async generateTx(to: string, amount: number): Promise<TxPayload> {
